@@ -5,9 +5,11 @@ import { requireAdmin } from '../middleware/auth.js';
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const { name, email, message } = req.body || {};
-  if (!name || !email || !message) {
-    return res.status(400).json({ error: 'name, email and message are required' });
+  const { name, email, phone, message } = req.body || {};
+  // Phone-only enquiries are common (WhatsApp-first customers), so either
+  // an email or a phone number is enough to follow up.
+  if (!name || (!email && !phone) || !message) {
+    return res.status(400).json({ error: 'name, message and an email or phone number are required' });
   }
   const lead = insert('leads', { ...req.body, status: 'new' });
   await persist();
